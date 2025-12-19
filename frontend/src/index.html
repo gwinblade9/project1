@@ -1,0 +1,1940 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyJet Airlines - Продажа авиабилетов</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Datepicker CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="index.css">  
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-plane me-2"></i>SkyJet Airlines
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home"><i class="fas fa-home me-1"></i>Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#search"><i class="fas fa-search me-1"></i>Поиск рейсов</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#profile"><i class="fas fa-user me-1"></i>Мой профиль</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#support"><i class="fas fa-headset me-1"></i>Поддержка</a>
+                    </li>
+                    <li class="nav-item d-none" id="adminNavItem">
+                        <a class="nav-link" href="#admin"><i class="fas fa-cog me-1"></i>Админ-панель</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown" id="userDropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> <span id="userEmail">user@example.com</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#profile"><i class="fas fa-user me-2"></i>Профиль</a></li>
+                            <li><a class="dropdown-item" href="#bookings"><i class="fas fa-ticket-alt me-2"></i>Мои бронирования</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Выйти</a></li>
+                        </ul>
+                    </div>
+                    <div id="authButtons">
+                        <a href="#login" class="btn btn-outline-light me-2">Войти</a>
+                        <a href="#register" class="btn btn-light">Регистрация</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Уведомления -->
+    <div class="notification">
+        <div class="alert alert-dismissible fade show" role="alert">
+            <span id="notificationMessage"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Главная страница -->
+    <div id="home" class="page-content">
+        <!-- Герой секция -->
+        <section class="hero-section">
+            <div class="container text-center">
+                <h1 class="display-4 fw-bold mb-4">Путешествуйте с комфортом</h1>
+                <p class="lead mb-4">Более 500 направлений по всему миру. Лучшие цены и сервис.</p>
+                <a href="#search" class="btn btn-light btn-lg px-5">
+                    <i class="fas fa-search me-2"></i>Найти рейсы
+                </a>
+            </div>
+        </section>
+
+        <!-- Поиск рейсов -->
+        <section id="searchSection" class="container">
+            <div class="search-card">
+                <h3 class="mb-4"><i class="fas fa-search me-2"></i>Поиск рейсов</h3>
+                <form id="flightSearchForm">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Откуда</label>
+                            <select class="form-select" id="originSelect" required>
+                                <option value="">Выберите аэропорт</option>
+                                <!-- Заполнится через JavaScript -->
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Куда</label>
+                            <select class="form-select" id="destinationSelect" required>
+                                <option value="">Выберите аэропорт</option>
+                                <!-- Заполнится через JavaScript -->
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Дата вылета</label>
+                            <input type="date" class="form-control" id="departureDate" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Пассажиры</label>
+                            <select class="form-select" id="passengersSelect">
+                                <option value="1">1 пассажир</option>
+                                <option value="2" selected>2 пассажира</option>
+                                <option value="3">3 пассажира</option>
+                                <option value="4">4 пассажира</option>
+                                <option value="5">5 пассажиров</option>
+                                <option value="6">6 пассажиров</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Класс</label>
+                            <select class="form-select" id="classSelect">
+                                <option value="economy">Эконом</option>
+                                <option value="business">Бизнес</option>
+                                <option value="first">Первый</option>
+                            </select>
+                        </div>
+                        <div class="col-12 text-center mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-search me-2"></i>Найти рейсы
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Результаты поиска -->
+        <section id="searchResults" class="container mt-5" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Найденные рейсы</h3>
+                <div class="text-muted" id="resultsCount">Найдено 0 рейсов</div>
+            </div>
+            
+            <div id="flightsList" class="row">
+                <!-- Рейсы будут загружены через JavaScript -->
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary" id="loadMoreFlights" style="display: none;">
+                    <i class="fas fa-arrow-down me-2"></i>Загрузить еще
+                </button>
+            </div>
+        </section>
+
+        <!-- Спинер загрузки -->
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Загрузка...</span>
+            </div>
+            <p class="mt-3">Загрузка данных...</p>
+        </div>
+    </div>
+
+    <!-- Страница входа -->
+    <div id="login" class="page-content" style="display: none;">
+        <div class="container mt-5" style="max-width: 500px;">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-center mb-4"><i class="fas fa-sign-in-alt me-2"></i>Вход в систему</h2>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Пароль</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Запомнить меня</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Войти
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        Нет аккаунта? <a href="#register" class="text-decoration-none">Зарегистрироваться</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница регистрации -->
+    <div id="register" class="page-content" style="display: none;">
+        <div class="container mt-5" style="max-width: 600px;">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-center mb-4"><i class="fas fa-user-plus me-2"></i>Регистрация</h2>
+                    <form id="registerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Телефон</label>
+                            <input type="tel" class="form-control" id="phone" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Пароль</label>
+                                <input type="password" class="form-control" id="registerPassword" minlength="6" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Подтвердите пароль</label>
+                                <input type="password" class="form-control" id="confirmPassword" required>
+                            </div>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                Я согласен с <a href="#" class="text-decoration-none">условиями использования</a>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        Уже есть аккаунт? <a href="#login" class="text-decoration-none">Войти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница профиля -->
+    <div id="profile" class="page-content" style="display: none;">
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <div class="profile-avatar" id="userAvatar">
+                                <!-- Инициалы пользователя -->
+                            </div>
+                            <h4 id="userFullName">Имя Фамилия</h4>
+                            <p class="text-muted" id="userEmailProfile">email@example.com</p>
+                            <span class="badge bg-primary" id="userRole">Пользователь</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-cog me-2"></i>Настройки</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <a href="#editProfile" class="text-decoration-none">
+                                        <i class="fas fa-edit me-2"></i>Редактировать профиль
+                                    </a>
+                                </li>
+                                <li class="list-group-item">
+                                    <a href="#changePassword" class="text-decoration-none">
+                                        <i class="fas fa-key me-2"></i>Сменить пароль
+                                    </a>
+                                </li>
+                                <li class="list-group-item">
+                                    <a href="#notifications" class="text-decoration-none">
+                                        <i class="fas fa-bell me-2"></i>Уведомления
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4 class="mb-4"><i class="fas fa-history me-2"></i>История бронирований</h4>
+                            <div id="bookingsHistory">
+                                <div class="text-center text-muted py-5">
+                                    <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                                    <p>У вас пока нет бронирований</p>
+                                    <a href="#search" class="btn btn-primary">Найти рейсы</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="mb-4"><i class="fas fa-tags me-2"></i>Мои промокоды</h4>
+                            <div id="promoCodesList">
+                                <!-- Промокоды будут загружены через JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница бронирования -->
+    <div id="booking" class="page-content" style="display: none;">
+        <div class="container mt-5">
+            <h2 class="mb-4">Бронирование рейса</h2>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4 id="flightDetailsTitle">Информация о рейсе</h4>
+                            <div id="flightDetails">
+                                <!-- Информация о рейсе будет загружена через JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4 class="mb-4">Данные пассажиров</h4>
+                            <div id="passengersForm">
+                                <!-- Форма для пассажиров будет сгенерирована через JavaScript -->
+                            </div>
+                            <button class="btn btn-outline-primary mt-3" id="addPassengerBtn">
+                                <i class="fas fa-plus me-2"></i>Добавить пассажира
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="mb-4">Контактная информация</h4>
+                            <div class="mb-3">
+                                <label class="form-label">Email для уведомлений</label>
+                                <input type="email" class="form-control" id="contactEmail">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" class="form-control" id="contactPhone">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Особые пожелания</label>
+                                <textarea class="form-control" id="specialRequests" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card sticky-top" style="top: 20px;">
+                        <div class="card-body">
+                            <h4 class="mb-4">Стоимость</h4>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Билеты (<span id="ticketCount">1</span> шт.)</span>
+                                <span>$<span id="ticketPrice">0.00</span></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Скидка по промокоду</span>
+                                <span class="text-success">-$<span id="promoDiscount">0.00</span></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span>Таксы и сборы</span>
+                                <span>$25.00</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between fw-bold fs-5">
+                                <span>Итого</span>
+                                <span>$<span id="totalPrice">0.00</span></span>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <div class="input-group mb-3">
+                                    <input type="text" class="form-control" id="promoCodeInput" placeholder="Промокод">
+                                    <button class="btn btn-outline-secondary" id="applyPromoBtn">Применить</button>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-lg w-100 mt-3" id="proceedToPaymentBtn">
+                                <i class="fas fa-credit-card me-2"></i>Перейти к оплате
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Страница оплаты -->
+    <div id="payment" class="page-content" style="display: none;">
+        <div class="container mt-5" style="max-width: 600px;">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-center mb-4"><i class="fas fa-credit-card me-2"></i>Оплата</h2>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Сумма к оплате: <strong>$<span id="paymentAmount">0.00</span></strong>
+                    </div>
+                    
+                    <!-- Форма оплаты Stripe -->
+                    <div id="stripePaymentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Номер карты</label>
+                            <div id="cardNumber" class="form-control"></div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Срок действия</label>
+                                <div id="cardExpiry" class="form-control"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CVC</label>
+                                <div id="cardCvc" class="form-control"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Имя держателя карты</label>
+                            <input type="text" class="form-control" id="cardHolderName" placeholder="Имя как на карте">
+                        </div>
+                        
+                        <button id="submitPayment" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-lock me-2"></i>Оплатить $<span id="payButtonAmount">0.00</span>
+                        </button>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <img src="https://stripe.com/img/v3/home/social.png" alt="Secure Payment" height="40">
+                        <p class="text-muted small mt-2">Платежи защищены с помощью Stripe</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Админ-панель -->
+    <div id="admin" class="page-content" style="display: none;">
+        <div class="container-fluid mt-4">
+            <h1 class="mb-4"><i class="fas fa-cog me-2"></i>Административная панель</h1>
+            
+            <!-- Статистика -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card stat-users">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <h3 id="statUsers">0</h3>
+                        <p>Пользователей</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-flights">
+                        <i class="fas fa-plane fa-3x mb-3"></i>
+                        <h3 id="statFlights">0</h3>
+                        <p>Рейсов</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-bookings">
+                        <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                        <h3 id="statBookings">0</h3>
+                        <p>Бронирований</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card stat-revenue">
+                        <i class="fas fa-dollar-sign fa-3x mb-3"></i>
+                        <h3 id="statRevenue">$0</h3>
+                        <p>Доход</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Управление рейсами -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-plane me-2"></i>Управление рейсами</h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary mb-3" id="createFlightBtn">
+                        <i class="fas fa-plus me-2"></i>Создать рейс
+                    </button>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Номер рейса</th>
+                                    <th>Маршрут</th>
+                                    <th>Вылет</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flightsTable">
+                                <!-- Данные рейсов будут загружены через JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Управление пользователями -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Управление пользователями</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Имя</th>
+                                    <th>Email</th>
+                                    <th>Роль</th>
+                                    <th>Дата регистрации</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <!-- Данные пользователей будут загружены через JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Управление промокодами -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Управление промокодами</h5>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary mb-3" id="createPromoBtn">
+                        <i class="fas fa-plus me-2"></i>Создать промокод
+                    </button>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Код</th>
+                                    <th>Скидка</th>
+                                    <th>Использований</th>
+                                    <th>Действует до</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="promoCodesTable">
+                                <!-- Данные промокодов будут загружены через JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Служба поддержки -->
+    <div id="support" class="page-content" style="display: none;">
+        <div class="container mt-5">
+            <h1 class="mb-4"><i class="fas fa-headset me-2"></i>Служба поддержки</h1>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4 class="mb-4">Часто задаваемые вопросы</h4>
+                            <div class="accordion" id="faqAccordion">
+                                <!-- FAQ будет загружен через JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="mb-4">Создать обращение</h4>
+                            <form id="supportTicketForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Тема</label>
+                                    <input type="text" class="form-control" id="ticketSubject" required>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Категория</label>
+                                        <select class="form-select" id="ticketCategory">
+                                            <option value="booking">Бронирование</option>
+                                            <option value="payment">Оплата</option>
+                                            <option value="refund">Возврат</option>
+                                            <option value="flight">Информация о рейсе</option>
+                                            <option value="other">Другое</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Приоритет</label>
+                                        <select class="form-select" id="ticketPriority">
+                                            <option value="low">Низкий</option>
+                                            <option value="medium" selected>Средний</option>
+                                            <option value="high">Высокий</option>
+                                            <option value="urgent">Срочный</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Подробное описание</label>
+                                    <textarea class="form-control" id="ticketDescription" rows="5" required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Отправить обращение
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5>Контакты поддержки</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-phone me-2"></i>
+                                    <strong>Телефон:</strong><br>
+                                    +7 (800) 123-45-67
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    <strong>Email:</strong><br>
+                                    support@skyjet.com
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-clock me-2"></i>
+                                    <strong>Часы работы:</strong><br>
+                                    Круглосуточно, 7 дней в неделю
+                                </li>
+                                <li>
+                                    <i class="fas fa-history me-2"></i>
+                                    <strong>Среднее время ответа:</strong><br>
+                                    2-4 часа
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Полезная информация</h5>
+                            <p class="small">
+                                <strong>Политика возвратов:</strong> Возврат возможен за 24 часа до вылета рейса.
+                            </p>
+                            <p class="small">
+                                <strong>Смена пассажира:</strong> Возможна с доплатой $50.
+                            </p>
+                            <p class="small">
+                                <strong>Проверка документов:</strong> Убедитесь, что паспорт действителен не менее 6 месяцев.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>SkyJet Airlines</h5>
+                    <p>Ведущая авиакомпания с более чем 20-летним опытом. Более 500 направлений по всему миру.</p>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Меню</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-white text-decoration-none">Главная</a></li>
+                        <li><a href="#search" class="text-white text-decoration-none">Поиск рейсов</a></li>
+                        <li><a href="#profile" class="text-white text-decoration-none">Мой профиль</a></li>
+                        <li><a href="#support" class="text-white text-decoration-none">Поддержка</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Контакты</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-phone me-2"></i>+7 (800) 123-45-67</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@skyjet.com</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i>Москва, ул. Авиаконструкторов, 15</li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h5>Подписка на рассылку</h5>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Ваш email">
+                        <button class="btn btn-primary" type="button">Подписаться</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-0 mb-4" style="border-color: rgba(255,255,255,0.1);">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2024 SkyJet Airlines. Все права защищены.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr (Datepicker) -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Stripe JS -->
+    <script src="https://js.stripe.com/v3/"></script>
+    
+    <!-- Основной JavaScript код -->
+    <script>
+        // Конфигурация API
+        const API_BASE_URL = 'http://localhost:3001/api/v1';
+        
+        // Инициализация Stripe
+        const stripe = Stripe('pk_test_your_publishable_key_here');
+        let elements;
+        let cardElement;
+        
+        // Текущее состояние приложения
+        let currentUser = null;
+        let currentFlight = null;
+        let currentBooking = null;
+        let airports = [];
+        let flights = [];
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация навигации
+            initNavigation();
+            
+            // Загрузка аэропортов
+            loadAirports();
+            
+            // Проверка авторизации
+            checkAuth();
+            
+            // Настройка обработчиков событий
+            setupEventHandlers();
+            
+            // Инициализация flatpickr
+            flatpickr("#departureDate", {
+                minDate: "today",
+                dateFormat: "Y-m-d",
+                locale: "ru"
+            });
+        });
+        
+        // Инициализация навигации
+        function initNavigation() {
+            // Обработка кликов по навигационным ссылкам
+            document.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    showPage(targetId);
+                });
+            });
+            
+            // Показать главную страницу по умолчанию
+            showPage('home');
+        }
+        
+        // Показать указанную страницу
+        function showPage(pageId) {
+            // Скрыть все страницы
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // Показать выбранную страницу
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                
+                // Прокрутить к верху страницы
+                window.scrollTo(0, 0);
+                
+                // Загрузить данные для страницы
+                switch(pageId) {
+                    case 'profile':
+                        loadUserProfile();
+                        break;
+                    case 'admin':
+                        loadAdminData();
+                        break;
+                    case 'support':
+                        loadFAQ();
+                        break;
+                }
+            }
+        }
+        
+        // Проверка авторизации
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const userData = localStorage.getItem('user');
+            
+            if (token && userData) {
+                try {
+                    currentUser = JSON.parse(userData);
+                    updateAuthUI(true);
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                    logout();
+                }
+            } else {
+                updateAuthUI(false);
+            }
+        }
+        
+        // Обновление UI в зависимости от авторизации
+        function updateAuthUI(isLoggedIn) {
+            const authButtons = document.getElementById('authButtons');
+            const userDropdown = document.getElementById('userDropdown');
+            const adminNavItem = document.getElementById('adminNavItem');
+            
+            if (isLoggedIn && currentUser) {
+                authButtons.style.display = 'none';
+                userDropdown.style.display = 'block';
+                
+                // Обновить информацию о пользователе
+                document.getElementById('userEmail').textContent = currentUser.email;
+                document.getElementById('userEmailProfile').textContent = currentUser.email;
+                
+                if (currentUser.firstName && currentUser.lastName) {
+                    document.getElementById('userFullName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                    document.getElementById('userAvatar').textContent = 
+                        `${currentUser.firstName.charAt(0)}${currentUser.lastName.charAt(0)}`;
+                }
+                
+                // Проверить роль пользователя
+                if (currentUser.role === 'admin') {
+                    adminNavItem.classList.remove('d-none');
+                } else {
+                    adminNavItem.classList.add('d-none');
+                }
+            } else {
+                authButtons.style.display = 'flex';
+                userDropdown.style.display = 'none';
+                adminNavItem.classList.add('d-none');
+            }
+        }
+        
+        // Загрузка аэропортов
+        async function loadAirports() {
+            try {
+                showLoading(true);
+                const response = await fetch(`${API_BASE_URL}/airports`);
+                
+                if (response.ok) {
+                    airports = await response.json();
+                    populateAirportSelects();
+                } else {
+                    showNotification('Ошибка загрузки аэропортов', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading airports:', error);
+                showNotification('Ошибка подключения к серверу', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Заполнение выпадающих списков аэропортов
+        function populateAirportSelects() {
+            const originSelect = document.getElementById('originSelect');
+            const destinationSelect = document.getElementById('destinationSelect');
+            
+            // Очистить существующие опции
+            originSelect.innerHTML = '<option value="">Выберите аэропорт</option>';
+            destinationSelect.innerHTML = '<option value="">Выберите аэропорт</option>';
+            
+            // Добавить аэропорты в списки
+            airports.forEach(airport => {
+                const option1 = document.createElement('option');
+                option1.value = airport.code;
+                option1.textContent = `${airport.name} (${airport.code})`;
+                originSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = airport.code;
+                option2.textContent = `${airport.name} (${airport.code})`;
+                destinationSelect.appendChild(option2);
+            });
+        }
+        
+        // Поиск рейсов
+        async function searchFlights(searchParams) {
+            try {
+                showLoading(true);
+                
+                const queryParams = new URLSearchParams({
+                    origin: searchParams.origin,
+                    destination: searchParams.destination,
+                    date: searchParams.date
+                });
+                
+                const response = await fetch(`${API_BASE_URL}/flights/search?${queryParams}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    flights = data.flights || [];
+                    displayFlights(flights);
+                    
+                    // Показать секцию результатов
+                    document.getElementById('searchResults').style.display = 'block';
+                    document.getElementById('resultsCount').textContent = `Найдено ${flights.length} рейсов`;
+                    
+                    // Прокрутить к результатам
+                    document.getElementById('searchResults').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showNotification('Ошибка поиска рейсов', 'danger');
+                }
+            } catch (error) {
+                console.error('Error searching flights:', error);
+                showNotification('Ошибка подключения к серверу', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Отображение списка рейсов
+        function displayFlights(flightsToShow) {
+            const flightsList = document.getElementById('flightsList');
+            flightsList.innerHTML = '';
+            
+            if (flightsToShow.length === 0) {
+                flightsList.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-plane-slash fa-3x text-muted mb-3"></i>
+                        <h5>Рейсы не найдены</h5>
+                        <p class="text-muted">Попробуйте изменить параметры поиска</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            flightsToShow.forEach(flight => {
+                const flightCard = createFlightCard(flight);
+                flightsList.appendChild(flightCard);
+            });
+        }
+        
+        // Создание карточки рейса
+        function createFlightCard(flight) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4';
+            
+            const departureTime = new Date(flight.scheduled_departure);
+            const arrivalTime = new Date(flight.scheduled_arrival);
+            const duration = Math.round((arrivalTime - departureTime) / (1000 * 60));
+            
+            const statusClass = `status-${flight.status}`;
+            const statusText = getStatusText(flight.status);
+            
+            col.innerHTML = `
+                <div class="card flight-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title mb-1">${flight.flight_number}</h5>
+                                <p class="text-muted small mb-0">${flight.airline_name}</p>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="text-center">
+                                <div class="fw-bold fs-4">${flight.origin_iata}</div>
+                                <div class="text-muted small">${formatTime(departureTime)}</div>
+                            </div>
+                            <div class="text-center mx-3">
+                                <i class="fas fa-plane flight-icon"></i>
+                                <div class="text-muted small mt-1">${Math.floor(duration / 60)}ч ${duration % 60}м</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="fw-bold fs-4">${flight.destination_iata}</div>
+                                <div class="text-muted small">${formatTime(arrivalTime)}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Самолет:</span>
+                                <span>${flight.aircraft_model}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>Свободных мест:</span>
+                                <span>${flight.available_seats}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="price-tag">$${flight.base_price}</div>
+                            <button class="btn btn-primary btn-sm book-flight-btn" data-flight-id="${flight.schedule_id}">
+                                <i class="fas fa-shopping-cart me-1"></i>Забронировать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Добавить обработчик кнопки бронирования
+            col.querySelector('.book-flight-btn').addEventListener('click', function() {
+                const flightId = this.getAttribute('data-flight-id');
+                showFlightBooking(flightId);
+            });
+            
+            return col;
+        }
+        
+        // Показать страницу бронирования рейса
+        async function showFlightBooking(flightId) {
+            try {
+                showLoading(true);
+                
+                // Найти рейс в списке
+                currentFlight = flights.find(f => f.schedule_id == flightId);
+                
+                if (!currentFlight) {
+                    // Если рейс не найден в списке, загрузить с сервера
+                    const response = await fetch(`${API_BASE_URL}/flights/${flightId}`);
+                    if (response.ok) {
+                        currentFlight = await response.json();
+                    } else {
+                        throw new Error('Рейс не найден');
+                    }
+                }
+                
+                // Проверить авторизацию
+                if (!currentUser) {
+                    showNotification('Для бронирования необходимо войти в систему', 'warning');
+                    showPage('login');
+                    return;
+                }
+                
+                // Обновить информацию о рейсе
+                updateFlightDetails();
+                
+                // Показать страницу бронирования
+                showPage('booking');
+                
+            } catch (error) {
+                console.error('Error loading flight details:', error);
+                showNotification('Ошибка загрузки информации о рейсе', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Обновить информацию о рейсе на странице бронирования
+        function updateFlightDetails() {
+            if (!currentFlight) return;
+            
+            const departureTime = new Date(currentFlight.scheduled_departure);
+            const arrivalTime = new Date(currentFlight.scheduled_arrival);
+            
+            document.getElementById('flightDetailsTitle').textContent = `Рейс ${currentFlight.flight_number}`;
+            
+            document.getElementById('flightDetails').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Маршрут:</strong> ${currentFlight.origin_iata} → ${currentFlight.destination_iata}</p>
+                        <p><strong>Вылет:</strong> ${formatDateTime(departureTime)}</p>
+                        <p><strong>Прибытие:</strong> ${formatDateTime(arrivalTime)}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Авиакомпания:</strong> ${currentFlight.airline_name}</p>
+                        <p><strong>Самолет:</strong> ${currentFlight.aircraft_model}</p>
+                        <p><strong>Свободных мест:</strong> ${currentFlight.available_seats}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Установить цену билета
+            document.getElementById('ticketPrice').textContent = currentFlight.base_price;
+            updateTotalPrice();
+            
+            // Заполнить контактные данные пользователя
+            if (currentUser) {
+                document.getElementById('contactEmail').value = currentUser.email;
+                document.getElementById('contactPhone').value = currentUser.phone || '';
+            }
+        }
+        
+        // Загрузка профиля пользователя
+        async function loadUserProfile() {
+            if (!currentUser) {
+                showPage('login');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                // Загрузить бронирования пользователя
+                const bookingsResponse = await fetch(`${API_BASE_URL}/bookings/my`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (bookingsResponse.ok) {
+                    const bookingsData = await bookingsResponse.json();
+                    displayUserBookings(bookingsData.bookings || []);
+                }
+                
+                // Загрузить промокоды пользователя
+                const promosResponse = await fetch(`${API_BASE_URL}/promo/my`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (promosResponse.ok) {
+                    const promosData = await promosResponse.json();
+                    displayUserPromoCodes(promosData || []);
+                }
+                
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Отображение бронирований пользователя
+        function displayUserBookings(bookings) {
+            const bookingsHistory = document.getElementById('bookingsHistory');
+            
+            if (!bookings || bookings.length === 0) {
+                bookingsHistory.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                        <p>У вас пока нет бронирований</p>
+                        <a href="#search" class="btn btn-primary">Найти рейсы</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="row">';
+            
+            bookings.forEach(booking => {
+                const bookingDate = new Date(booking.created_at);
+                const flightDate = new Date(booking.flight_departure);
+                const statusClass = `status-${booking.status}`;
+                const statusText = getStatusText(booking.status);
+                
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0">${booking.flight_number}</h6>
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                                <p class="card-text small">
+                                    <strong>Маршрут:</strong> ${booking.origin_iata} → ${booking.destination_iata}<br>
+                                    <strong>Дата вылета:</strong> ${formatDate(flightDate)}<br>
+                                    <strong>Пассажиров:</strong> ${booking.passenger_count}<br>
+                                    <strong>Сумма:</strong> $${booking.total_amount}
+                                </p>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">${formatDateTime(bookingDate)}</small>
+                                    ${booking.status === 'confirmed' ? 
+                                        `<button class="btn btn-outline-danger btn-sm cancel-booking-btn" data-booking-id="${booking.id}">
+                                            Отменить
+                                        </button>` : ''
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            bookingsHistory.innerHTML = html;
+            
+            // Добавить обработчики кнопок отмены
+            document.querySelectorAll('.cancel-booking-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const bookingId = this.getAttribute('data-booking-id');
+                    cancelBooking(bookingId);
+                });
+            });
+        }
+        
+        // Загрузка данных для админ-панели
+        async function loadAdminData() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                showNotification('Доступ запрещен', 'danger');
+                showPage('home');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                // Загрузить статистику
+                const statsResponse = await fetch(`${API_BASE_URL}/admin/stats`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (statsResponse.ok) {
+                    const stats = await statsResponse.json();
+                    updateAdminStats(stats);
+                }
+                
+                // Загрузить рейсы для администрирования
+                const flightsResponse = await fetch(`${API_BASE_URL}/admin/flights`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (flightsResponse.ok) {
+                    const flightsData = await flightsResponse.json();
+                    displayAdminFlights(flightsData.flights || []);
+                }
+                
+                // Загрузить пользователей
+                const usersResponse = await fetch(`${API_BASE_URL}/admin/users`, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (usersResponse.ok) {
+                    const usersData = await usersResponse.json();
+                    displayAdminUsers(usersData.users || []);
+                }
+                
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Настройка обработчиков событий
+        function setupEventHandlers() {
+            // Форма поиска рейсов
+            document.getElementById('flightSearchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const searchParams = {
+                    origin: document.getElementById('originSelect').value,
+                    destination: document.getElementById('destinationSelect').value,
+                    date: document.getElementById('departureDate').value,
+                    passengers: document.getElementById('passengersSelect').value,
+                    class: document.getElementById('classSelect').value
+                };
+                
+                if (!searchParams.origin || !searchParams.destination || !searchParams.date) {
+                    showNotification('Заполните все обязательные поля', 'warning');
+                    return;
+                }
+                
+                searchFlights(searchParams);
+            });
+            
+            // Форма входа
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                try {
+                    showLoading(true);
+                    
+                    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        // Сохранить токен и данные пользователя
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        
+                        // Обновить состояние
+                        currentUser = data.user;
+                        updateAuthUI(true);
+                        
+                        showNotification('Вход выполнен успешно', 'success');
+                        showPage('profile');
+                        
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.message || 'Ошибка входа', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showNotification('Ошибка подключения к серверу', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            });
+            
+            // Форма регистрации
+            document.getElementById('registerForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const userData = {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('registerEmail').value,
+                    phone: document.getElementById('phone').value,
+                    password: document.getElementById('registerPassword').value,
+                    confirmPassword: document.getElementById('confirmPassword').value
+                };
+                
+                // Проверка паролей
+                if (userData.password !== userData.confirmPassword) {
+                    showNotification('Пароли не совпадают', 'warning');
+                    return;
+                }
+                
+                if (userData.password.length < 6) {
+                    showNotification('Пароль должен содержать минимум 6 символов', 'warning');
+                    return;
+                }
+                
+                try {
+                    showLoading(true);
+                    
+                    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(userData)
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Регистрация успешна! Теперь вы можете войти.', 'success');
+                        showPage('login');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.message || 'Ошибка регистрации', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    showNotification('Ошибка подключения к серверу', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            });
+            
+            // Выход из системы
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Добавление пассажира
+            document.getElementById('addPassengerBtn').addEventListener('click', function() {
+                addPassengerForm();
+            });
+            
+            // Применение промокода
+            document.getElementById('applyPromoBtn').addEventListener('click', async function() {
+                const promoCode = document.getElementById('promoCodeInput').value;
+                
+                if (!promoCode) {
+                    showNotification('Введите промокод', 'warning');
+                    return;
+                }
+                
+                try {
+                    showLoading(true);
+                    
+                    const response = await fetch(`${API_BASE_URL}/promo/validate`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify({
+                            code: promoCode,
+                            flightId: currentFlight.schedule_id
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        applyPromoDiscount(data.discount);
+                        showNotification('Промокод успешно применен!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.message || 'Неверный промокод', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Promo code error:', error);
+                    showNotification('Ошибка проверки промокода', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            });
+            
+            // Переход к оплате
+            document.getElementById('proceedToPaymentBtn').addEventListener('click', function() {
+                if (!validatePassengerForms()) {
+                    showNotification('Заполните все данные пассажиров', 'warning');
+                    return;
+                }
+                
+                showPaymentPage();
+            });
+            
+            // Создание тикета поддержки
+            document.getElementById('supportTicketForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!currentUser) {
+                    showNotification('Для создания обращения необходимо войти в систему', 'warning');
+                    showPage('login');
+                    return;
+                }
+                
+                const ticketData = {
+                    subject: document.getElementById('ticketSubject').value,
+                    category: document.getElementById('ticketCategory').value,
+                    priority: document.getElementById('ticketPriority').value,
+                    description: document.getElementById('ticketDescription').value
+                };
+                
+                try {
+                    showLoading(true);
+                    
+                    const response = await fetch(`${API_BASE_URL}/support/tickets`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify(ticketData)
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Обращение успешно создано!', 'success');
+                        document.getElementById('supportTicketForm').reset();
+                    } else {
+                        const error = await response.json();
+                        showNotification(error.message || 'Ошибка создания обращения', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Support ticket error:', error);
+                    showNotification('Ошибка создания обращения', 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            });
+            
+            // Создание рейса (админ)
+            document.getElementById('createFlightBtn').addEventListener('click', function() {
+                showCreateFlightModal();
+            });
+            
+            // Создание промокода (админ)
+            document.getElementById('createPromoBtn').addEventListener('click', function() {
+                showCreatePromoModal();
+            });
+        }
+        
+        // Выход из системы
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            currentUser = null;
+            updateAuthUI(false);
+            showNotification('Вы вышли из системы', 'info');
+            showPage('home');
+        }
+        
+        // Добавление формы пассажира
+        function addPassengerForm() {
+            const passengersForm = document.getElementById('passengersForm');
+            const passengerCount = passengersForm.querySelectorAll('.passenger-form').length + 1;
+            
+            const passengerForm = document.createElement('div');
+            passengerForm.className = 'passenger-form mb-4 p-3 border rounded';
+            passengerForm.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">Пассажир ${passengerCount}</h6>
+                    ${passengerCount > 1 ? 
+                        '<button type="button" class="btn btn-sm btn-outline-danger remove-passenger-btn">Удалить</button>' : 
+                        ''
+                    }
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Имя</label>
+                        <input type="text" class="form-control passenger-firstname" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Фамилия</label>
+                        <input type="text" class="form-control passenger-lastname" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Номер паспорта</label>
+                        <input type="text" class="form-control passenger-passport" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Дата рождения</label>
+                        <input type="date" class="form-control passenger-birthdate" required>
+                    </div>
+                </div>
+            `;
+            
+            passengersForm.appendChild(passengerForm);
+            
+            // Добавить обработчик кнопки удаления
+            if (passengerCount > 1) {
+                passengerForm.querySelector('.remove-passenger-btn').addEventListener('click', function() {
+                    passengerForm.remove();
+                    updatePassengerCount();
+                });
+            }
+            
+            updatePassengerCount();
+        }
+        
+        // Обновление счетчика пассажиров
+        function updatePassengerCount() {
+            const count = document.querySelectorAll('.passenger-form').length;
+            document.getElementById('ticketCount').textContent = count;
+            updateTotalPrice();
+        }
+        
+        // Обновление общей стоимости
+        function updateTotalPrice() {
+            if (!currentFlight) return;
+            
+            const ticketPrice = parseFloat(currentFlight.base_price) || 0;
+            const ticketCount = document.querySelectorAll('.passenger-form').length;
+            const discount = parseFloat(document.getElementById('promoDiscount').textContent) || 0;
+            
+            const subtotal = ticketPrice * ticketCount;
+            const total = subtotal - discount + 25; // +$25 сборы
+            
+            document.getElementById('totalPrice').textContent = total.toFixed(2);
+        }
+        
+        // Применение скидки по промокоду
+        function applyPromoDiscount(discountPercent) {
+            if (!currentFlight) return;
+            
+            const ticketPrice = parseFloat(currentFlight.base_price) || 0;
+            const ticketCount = document.querySelectorAll('.passenger-form').length;
+            const discount = (ticketPrice * ticketCount * discountPercent) / 100;
+            
+            document.getElementById('promoDiscount').textContent = discount.toFixed(2);
+            updateTotalPrice();
+        }
+        
+        // Валидация форм пассажиров
+        function validatePassengerForms() {
+            const forms = document.querySelectorAll('.passenger-form');
+            
+            for (const form of forms) {
+                const inputs = form.querySelectorAll('input[required]');
+                for (const input of inputs) {
+                    if (!input.value.trim()) {
+                        input.focus();
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+        
+        // Показать страницу оплаты
+        function showPaymentPage() {
+            // Сохранить данные бронирования
+            saveBookingData();
+            
+            // Обновить сумму оплаты
+            const totalPrice = document.getElementById('totalPrice').textContent;
+            document.getElementById('paymentAmount').textContent = totalPrice;
+            document.getElementById('payButtonAmount').textContent = totalPrice;
+            
+            // Показать страницу оплаты
+            showPage('payment');
+            
+            // Инициализировать Stripe Elements
+            initStripePayment();
+        }
+        
+        // Сохранение данных бронирования
+        function saveBookingData() {
+            const passengers = [];
+            
+            document.querySelectorAll('.passenger-form').forEach(form => {
+                passengers.push({
+                    firstName: form.querySelector('.passenger-firstname').value,
+                    lastName: form.querySelector('.passenger-lastname').value,
+                    passportNumber: form.querySelector('.passenger-passport').value,
+                    birthDate: form.querySelector('.passenger-birthdate').value
+                });
+            });
+            
+            currentBooking = {
+                flightId: currentFlight.schedule_id,
+                passengers: passengers,
+                contactEmail: document.getElementById('contactEmail').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                specialRequests: document.getElementById('specialRequests').value,
+                promoCode: document.getElementById('promoCodeInput').value,
+                totalAmount: parseFloat(document.getElementById('totalPrice').textContent)
+            };
+        }
+        
+        // Инициализация Stripe Payment
+        function initStripePayment() {
+            // Создать элементы Stripe
+            elements = stripe.elements();
+            
+            const style = {
+                base: {
+                    color: '#32325d',
+                    fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
+                    fontSmoothing: 'antialiased',
+                    fontSize: '16px',
+                    '::placeholder': {
+                        color: '#aab7c4'
+                    }
+                },
+                invalid: {
+                    color: '#fa755a',
+                    iconColor: '#fa755a'
+                }
+            };
+            
+            // Создать элементы для ввода данных карты
+            cardElement = elements.create('cardNumber', { style: style });
+            cardElement.mount('#cardNumber');
+            
+            const cardExpiry = elements.create('cardExpiry', { style: style });
+            cardExpiry.mount('#cardExpiry');
+            
+            const cardCvc = elements.create('cardCvc', { style: style });
+            cardCvc.mount('#cardCvc');
+            
+            // Обработчик отправки формы оплаты
+            document.getElementById('submitPayment').addEventListener('click', async function(e) {
+                e.preventDefault();
+                
+                const cardHolderName = document.getElementById('cardHolderName').value;
+                
+                if (!cardHolderName) {
+                    showNotification('Введите имя держателя карты', 'warning');
+                    return;
+                }
+                
+                try {
+                    showLoading(true);
+                    
+                    // Создать платежное намерение на сервере
+                    const paymentResponse = await fetch(`${API_BASE_URL}/payment/create-intent`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: JSON.stringify({
+                            bookingId: currentBooking.id || 'temp',
+                            amount: currentBooking.totalAmount
+                        })
+                    });
+                    
+                    if (!paymentResponse.ok) {
+                        throw new Error('Ошибка создания платежа');
+                    }
+                    
+                    const paymentData = await paymentResponse.json();
+                    
+                    // Подтвердить платеж с помощью Stripe
+                    const { error, paymentIntent } = await stripe.confirmCardPayment(
+                        paymentData.data.clientSecret,
+                        {
+                            payment_method: {
+                                card: cardElement,
+                                billing_details: {
+                                    name: cardHolderName
+                                }
+                            }
+                        }
+                    );
+                    
+                    if (error) {
+                        throw new Error(error.message);
+                    }
+                    
+                    // Платеж успешен
+                    await completeBooking(paymentIntent.id);
+                    
+                } catch (error) {
+                    console.error('Payment error:', error);
+                    showNotification(`Ошибка оплаты: ${error.message}`, 'danger');
+                } finally {
+                    showLoading(false);
+                }
+            });
+        }
+        
+        // Завершение бронирования после успешной оплаты
+        async function completeBooking(paymentIntentId) {
+            try {
+                // Создать бронирование на сервере
+                const bookingResponse = await fetch(`${API_BASE_URL}/bookings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        ...currentBooking,
+                        paymentIntentId: paymentIntentId
+                    })
+                });
+                
+                if (bookingResponse.ok) {
+                    const bookingData = await bookingResponse.json();
+                    
+                    showNotification('Бронирование успешно создано!', 'success');
+                    
+                    // Показать подтверждение
+                    alert(`Бронирование №${bookingData.bookingId} успешно создано! На ваш email отправлено подтверждение.`);
+                    
+                    // Вернуться на главную страницу
+                    showPage('home');
+                    
+                } else {
+                    const error = await bookingResponse.json();
+                    throw new Error(error.message);
+                }
+                
+            } catch (error) {
+                console.error('Booking completion error:', error);
+                showNotification(`Ошибка создания бронирования: ${error.message}`, 'danger');
+            }
+        }
+        
+        // Отмена бронирования
+        async function cancelBooking(bookingId) {
+            if (!confirm('Вы уверены, что хотите отменить это бронирование?')) {
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                const response = await fetch(`${API_BASE_URL}/bookings/${bookingId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    showNotification('Бронирование успешно отменено', 'success');
+                    loadUserProfile(); // Обновить список бронирований
+                } else {
+                    const error = await response.json();
+                    showNotification(error.message || 'Ошибка отмены бронирования', 'danger');
+                }
+            } catch (error) {
+                console.error('Cancel booking error:', error);
+                showNotification('Ошибка отмены бронирования', 'danger');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Загрузка FAQ
+        function loadFAQ() {
+            const faqAccordion = document.getElementById('faqAccordion');
+            
+            const faqItems = [
+                {
+                    question: 'Как отменить бронирование?',
+                    answer: 'Вы можете отменить бронирование в своем профиле во вкладке "Мои бронирования". Нажмите кнопку "Отменить" рядом с нужным бронированием.'
+                },
+                {
+                    question: 'Как изменить данные пассажира?',
+                    answer: 'Изменение данных пассажира возможно только до вылета рейса. Пожалуйста, свяжитесь со службой поддержки для внесения изменений.'
+                },
+                {
+                    question: 'Как использовать промокод?',
+                    answer: 'Введите промокод в соответствующее поле при оформлении бронирования и нажмите "Применить".'
+                },
+                {
+                    question: 'Что делать, если рейс задержан?',
+                    answer: 'Мы уведомим вас по email и SMS. Вы также можете проверить статус рейса в своем профиле.'
+                },
+                {
+                    question: 'Как получить возврат средств?',
+                    answer: 'Возврат средств производится в течение 7-14 рабочих дней на карту, с которой была произведена оплата.'
+                }
+            ];
+            
+            let faqHTML = '';
+            
+            faqItems.forEach((item, index) => {
+                faqHTML += `
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button ${index === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#faq${index}">
+                                ${item.question}
+                            </button>
+                        </h2>
+                        <div id="faq${index}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}">
+                            <div class="accordion-body">
+                                ${item.answer}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            faqAccordion.innerHTML = faqHTML;
+        }
+        
+        // Обновление статистики в админ-панели
+        function updateAdminStats(stats) {
+            document.getElementById('statUsers').textContent = stats.totalUsers || 0;
+            document.getElementById('statFlights').textContent = stats.totalFlights || 0;
+            document.getElementById('statBookings').textContent = stats.totalBookings || 0;
+            document.getElementById('statRevenue').textContent = `$${stats.revenue || 0}`;
+        }
+        
+        // Показать модальное окно создания рейса
+        function showCreateFlightModal() {
+            // Здесь будет код для модального окна создания рейса
+            alert('Функция создания рейса будет реализована в следующей версии');
+        }
+        
+        // Показать модальное окно создания промокода
+        function showCreatePromoModal() {
+            // Здесь будет код для модального окна создания промокода
+            alert('Функция создания промокода будет реализована в следующей версии');
+        }
+        
+        // Вспомогательные функции
+        
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.querySelector('.notification');
+            const alert = notification.querySelector('.alert');
+            
+            // Установить классы и текст
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            document.getElementById('notificationMessage').textContent = message;
+            
+            // Показать уведомление
+            notification.style.display = 'block';
+            
+            // Автоматически скрыть через 5 секунд
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+        
+        function formatTime(date) {
+            return date.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+        
+        function formatDate(date) {
+            return date.toLocaleDateString('ru-RU');
+        }
+        
+        function formatDateTime(date) {
+            return date.toLocaleString('ru-RU');
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'scheduled': 'Запланирован',
+                'boarding': 'Посадка',
+                'departed': 'Вылетел',
+                'arrived': 'Прибыл',
+                'cancelled': 'Отменен',
+                'delayed': 'Задержан',
+                'confirmed': 'Подтвержден',
+                'pending_payment': 'Ожидает оплаты',
+                'refunded': 'Возвращен'
+            };
+            
+            return statusMap[status] || status;
+        }
+        
+        // Инициализация первой формы пассажира
+        addPassengerForm();
+    </script>
+</body>
+</html>
